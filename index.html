@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Colouring Page Maker — Personalised A4 Pages for Kids | By Mahesh Kumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#fdf6ec; --bg2:#fdeeda; --panel:#ffffff; --ink:#26314e; --ink-soft:#5b657d;
+        --line:#f0ddc2; --accent:#e4572e; --accent-ink:#ffffff; --teal:#0e7c7b; --amber:#f2a007;
+        --chip:#fff4e0; --chip-on:#26314e; --chip-on-ink:#ffd166; --shadow:0 10px 30px rgba(90,55,10,.14);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171a26; --bg2:#1d2133; --panel:#232839; --ink:#f2ecdf; --ink-soft:#b9bfd2;
+          --line:#39415e; --accent:#ff7a4d; --accent-ink:#1d130c; --teal:#3ec6c4; --amber:#ffb52e;
+          --chip:#2c3249; --chip-on:#ffd166; --chip-on-ink:#26314e; --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+        background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+        color:var(--ink); min-height:100vh;
+      }
+      button,select,input{ min-height:44px; font-family:inherit; }
+      .wrap{ max-width:1180px; margin:0 auto; padding:20px 16px 48px; }
+      header.top{ margin:6px 0 18px; }
+      header.top h1{
+        font-family:"Baloo 2","Nunito",sans-serif; font-weight:800;
+        font-size:clamp(28px,4.5vw,42px); line-height:1.08; margin:0 0 8px; letter-spacing:.2px;
+      }
+      header.top h1 .hl{ color:var(--accent); }
+      header.top p{ margin:0; color:var(--ink-soft); font-size:16px; max-width:62ch; font-weight:600; }
+      .layout{ display:grid; grid-template-columns:400px 1fr; gap:22px; align-items:start; }
+      @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
+
+      .panel{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:var(--shadow); padding:18px;
+      }
+      .panel h2{ font-family:"Baloo 2",sans-serif; font-size:19px; margin:0 0 10px; font-weight:700; }
+      .tabs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+      .tab{
+        border:2px solid var(--line); background:var(--chip); color:var(--ink);
+        border-radius:12px; font-family:"Baloo 2",sans-serif; font-weight:700; font-size:16px;
+        cursor:pointer; padding:8px 4px; line-height:1.15;
+      }
+      .tab small{ display:block; font-family:"Nunito",sans-serif; font-weight:700; font-size:11.5px; color:var(--ink-soft); }
+      .tab[aria-selected="true"]{ background:var(--chip-on); color:var(--chip-on-ink); border-color:var(--chip-on); }
+      .tab[aria-selected="true"] small{ color:var(--chip-on-ink); opacity:.85; }
+      .field{ margin-bottom:16px; }
+      .field label.lab{ display:block; font-weight:800; font-size:14px; margin-bottom:7px; }
+      .field .hint{ font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-top:6px; }
+      input[type="text"]{
+        width:100%; border:2px solid var(--line); border-radius:12px; padding:10px 14px;
+        font-size:19px; font-weight:700; color:var(--ink); background:var(--panel);
+        font-family:"Baloo 2",sans-serif; letter-spacing:.5px;
+      }
+      input[type="text"]:focus, select:focus{ outline:3px solid var(--amber); outline-offset:1px; border-color:var(--amber); }
+      select{
+        width:100%; border:2px solid var(--line); border-radius:12px; padding:8px 12px;
+        font-size:15.5px; font-weight:700; color:var(--ink); background:var(--panel); cursor:pointer;
+      }
+      .optgrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .picgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+      .picbtn{
+        border:2px solid var(--line); background:var(--panel); border-radius:12px; cursor:pointer;
+        padding:6px 2px 4px; display:flex; flex-direction:column; align-items:center; gap:1px; min-height:74px;
+      }
+      .picbtn svg{ width:44px; height:44px; }
+      .picbtn span{ font-size:11px; font-weight:800; color:var(--ink-soft); line-height:1.1; text-align:center; }
+      .picbtn[aria-pressed="true"]{ border-color:var(--accent); background:var(--chip); }
+      .picbtn[aria-pressed="true"] span{ color:var(--ink); }
+      .lettergrid{ display:grid; grid-template-columns:repeat(6,1fr); gap:7px; }
+      .letterbtn{
+        border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:11px;
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19px; cursor:pointer; min-height:46px; padding:2px 0;
+      }
+      .letterbtn small{ display:block; font-family:"Nunito",sans-serif; font-size:9.5px; font-weight:800; color:var(--ink-soft); line-height:1; }
+      .letterbtn[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .letterbtn[aria-pressed="true"] small{ color:var(--accent-ink); opacity:.9; }
+      .download{
+        width:100%; border:none; border-radius:14px; cursor:pointer; margin-top:4px;
+        background:var(--accent); color:var(--accent-ink);
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19px; padding:13px 16px; min-height:54px;
+        box-shadow:0 6px 18px rgba(228,87,46,.35);
+      }
+      .download:active{ transform:translateY(1px); }
+      .dl-note{ font-size:13px; color:var(--ink-soft); font-weight:600; text-align:center; margin:10px 0 0; }
+      .status{ font-size:13.5px; font-weight:700; color:var(--teal); text-align:center; min-height:20px; margin-top:6px; }
+
+      .preview-col{ position:sticky; top:16px; }
+      @media (max-width:900px){ .preview-col{ position:static; } }
+      .sheet{
+        background:#ffffff; border-radius:6px; box-shadow:0 18px 44px rgba(60,35,5,.28);
+        aspect-ratio:794/1123; width:100%; max-width:620px; margin:0 auto; overflow:hidden;
+      }
+      .sheet svg{ display:block; width:100%; height:100%; }
+      .preview-cap{ text-align:center; color:var(--ink-soft); font-weight:700; font-size:13.5px; margin-top:12px; }
+      .howto{ margin-top:22px; }
+      .howto ol{ margin:6px 0 0; padding-left:20px; color:var(--ink-soft); font-weight:600; font-size:14.5px; line-height:1.55; }
+      .howto ol b{ color:var(--ink); }
+      .hidden{ display:none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>Colouring Page <span class="hl">Maker</span> 🎨</h1>
+        <p>Apne bachche ke naam, alphabet ya pasandida janwar ki apni colouring page banao — A4 size, bade saaf outlines, print karke rang bharo. Make a personal colouring page with your child's name, a letter, or a favourite animal.</p>
+      </header>
+
+      <div class="layout">
+        <section class="panel" aria-label="Page settings">
+          <h2>1 · Page chuno — Pick a page type</h2>
+          <div class="tabs" role="tablist" aria-label="Page type">
+            <button class="tab" id="tab-name" role="tab" aria-selected="true" data-mode="name">My Name<small>naam wali page</small></button>
+            <button class="tab" id="tab-alpha" role="tab" aria-selected="false" data-mode="alpha">Alphabet<small>A se Z tak</small></button>
+            <button class="tab" id="tab-animal" role="tab" aria-selected="false" data-mode="animal">Animals<small>janwar</small></button>
+          </div>
+
+          <!-- NAME MODE -->
+          <div id="panel-name">
+            <div class="field">
+              <label class="lab" for="nameInput">Bachche ka naam — Child's name</label>
+              <input type="text" id="nameInput" value="Aarav" maxlength="14" autocomplete="off" placeholder="e.g. Aarav" />
+              <div class="hint">Naam bade outline letters me aayega — bachcha pehle naam rang bharega, phir likhna bhi seekhega.</div>
+            </div>
+            <div class="field">
+              <label class="lab">Saath me kaunsi picture? — Pick a picture</label>
+              <div class="picgrid" id="picGrid"></div>
+            </div>
+          </div>
+
+          <!-- ALPHABET MODE -->
+          <div id="panel-alpha" class="hidden">
+            <div class="field">
+              <label class="lab">Letter chuno — Choose a letter</label>
+              <div class="lettergrid" id="letterGrid"></div>
+              <div class="hint">Har letter ke saath uski picture aur Hindi shabd bhi aayega — jaise A for Apple, सेब.</div>
+            </div>
+          </div>
+
+          <!-- ANIMAL MODE -->
+          <div id="panel-animal" class="hidden">
+            <div class="field">
+              <label class="lab">Janwar chuno — Choose an animal</label>
+              <div class="picgrid" id="animalGrid"></div>
+            </div>
+          </div>
+
+          <h2>2 · Style — Page ka style</h2>
+          <div class="optgrid">
+            <div class="field">
+              <label class="lab" for="borderSel">Border</label>
+              <select id="borderSel">
+                <option value="stars" selected>⭐ Stars</option>
+                <option value="hearts">💗 Hearts</option>
+                <option value="dots">🔵 Dots</option>
+                <option value="plain">Plain line</option>
+                <option value="none">No border</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab" for="lineSel">Outline lines</label>
+              <select id="lineSel">
+                <option value="thick" selected>Thick (ages 3–4)</option>
+                <option value="normal">Normal (ages 5–6)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab" for="hindiSel">Hindi shabd</label>
+              <select id="hindiSel">
+                <option value="on" selected>Show — दिखाओ</option>
+                <option value="off">Hide — छुपाओ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lab" for="extraSel">Neeche stars</label>
+              <select id="extraSel">
+                <option value="on" selected>5 stars to colour</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+          </div>
+
+          <h2>3 · Download</h2>
+          <button class="download" id="downloadBtn" type="button">⬇ Download PNG (A4)</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <p class="dl-note">High-quality A4 PNG (300 DPI). Print karte time <b>100% / Actual size</b> chuno. Koi sign-up nahi, koi watermark nahi — sab kuch aapke browser me banta hai.</p>
+        </section>
+
+        <div class="preview-col">
+          <div class="sheet" id="sheet" aria-label="Colouring page preview"></div>
+          <p class="preview-cap">👆 Live preview — jaisa dikhega, waisa hi print hoga (A4 portrait)</p>
+          <div class="panel howto">
+            <h2>Kaise use karein?</h2>
+            <ol>
+              <li><b>Naam, letter ya janwar</b> chuno aur picture pasand karo.</li>
+              <li><b>Download PNG</b> dabao — A4 page phone/computer me save ho jayegi.</li>
+              <li>Print karo, crayons do, aur bachche ko <b>rang bharne</b> do. Naam wali page par rang ke baad naam likhne ki practice bhi ho jati hai.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    "use strict";
+    /* ============ Original simple outline artwork (hand-drawn SVG, 480x480 box) ============ */
+    var INK = "#16181d";
+    function G(inner){ return inner; }
+    var ART = {
+      cat:{en:"Cat",hi:"बिल्ली",roman:"Billi",animal:true,body:G(
+        '<path d="M168 148 L152 52 L232 92 Z"/><path d="M312 148 L328 52 L248 92 Z"/>'+
+        '<path d="M182 132 L172 82 L214 102 Z"/><path d="M298 132 L308 82 L266 102 Z"/>'+
+        '<circle cx="240" cy="205" r="98"/>'+
+        '<ellipse cx="240" cy="392" rx="118" ry="66"/>'+
+        '<path d="M126 392 q-52 6 -58 -34" fill="none"/>'+
+        '<circle cx="205" cy="195" r="9" fill="'+INK+'" stroke="none"/><circle cx="275" cy="195" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M228 232 L252 232 L240 246 Z"/><path d="M240 246 q0 12 -14 12 M240 246 q0 12 14 12" fill="none"/>'+
+        '<path d="M120 218 L186 226 M122 248 L184 240 M362 218 L294 226 M360 248 L296 240" fill="none"/>'+
+        '<path d="M196 330 q44 -18 88 0" fill="none"/>')},
+      dog:{en:"Dog",hi:"कुत्ता",roman:"Kutta",animal:true,body:G(
+        '<ellipse cx="128" cy="215" rx="42" ry="88" transform="rotate(14 128 215)"/>'+
+        '<ellipse cx="352" cy="215" rx="42" ry="88" transform="rotate(-14 352 215)"/>'+
+        '<circle cx="240" cy="215" r="102"/>'+
+        '<ellipse cx="240" cy="392" rx="112" ry="62"/>'+
+        '<ellipse cx="240" cy="268" rx="52" ry="38"/>'+
+        '<ellipse cx="240" cy="248" rx="22" ry="15" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M240 263 q0 22 -20 30 M240 263 q0 22 20 30" fill="none"/>'+
+        '<path d="M232 292 q8 26 16 0 q-2 30 -8 38 q-6 -8 -8 -38" fill="none"/>'+
+        '<circle cx="198" cy="198" r="9" fill="'+INK+'" stroke="none"/><circle cx="282" cy="198" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M170 158 q22 -14 44 -4 M266 154 q22 -10 44 4" fill="none"/>'+
+        '<circle cx="160" cy="140" r="14"/><circle cx="330" cy="128" r="11"/>')},
+      elephant:{en:"Elephant",hi:"हाथी",roman:"Hathi",animal:true,body:G(
+        '<ellipse cx="255" cy="300" rx="150" ry="105"/>'+
+        '<path d="M128 356 L128 440 M168 440 L168 372 M330 372 L330 440 M368 440 L368 356" fill="none"/>'+
+        '<path d="M112 268 q-34 60 -6 108" fill="none"/>'+
+        '<circle cx="150" cy="205" r="88"/>'+
+        '<path d="M118 150 q-52 60 -20 128 q10 22 34 16 q-16 -74 6 -128 q6 -18 -20 -16Z"/>'+
+        '<path d="M168 268 q26 8 22 44 q-3 30 8 52 q8 16 24 10 q12 -5 6 -20 q-10 -24 -6 -50 q3 -28 -18 -42 q-20 -12 -36 6Z"/>'+
+        '<circle cx="168" cy="196" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M96 128 q14 -18 34 -14" fill="none"/>'+
+        '<path d="M300 240 q60 -16 92 14" fill="none"/>')},
+      lion:{en:"Lion",hi:"शेर",roman:"Sher",animal:true,body:G(
+        '<path d="M240 62 L262 104 L306 84 L314 132 L362 124 L356 172 L404 180 L382 222 L424 246 L392 282 L424 316 L380 334 L388 384 L340 378 L330 426 L288 402 L262 444 L236 402 L192 424 L184 376 L136 382 L144 334 L98 318 L128 282 L94 248 L138 226 L112 182 L160 176 L152 126 L200 134 L208 86 L240 116 Z"/>'+
+        '<circle cx="240" cy="252" r="106"/>'+
+        '<circle cx="152" cy="168" r="20"/><circle cx="328" cy="168" r="20"/>'+
+        '<circle cx="202" cy="238" r="9" fill="'+INK+'" stroke="none"/><circle cx="278" cy="238" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<ellipse cx="240" cy="292" rx="40" ry="28"/>'+
+        '<path d="M224 278 L256 278 L240 294 Z" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M240 294 q0 16 -16 18 M240 294 q0 16 16 18" fill="none"/>'+
+        '<path d="M150 282 L206 288 M152 308 L204 302 M330 282 L274 288 M328 308 L276 302" fill="none"/>')},
+      fish:{en:"Fish",hi:"मछली",roman:"Machli",animal:true,body:G(
+        '<path d="M84 240 Q170 118 320 128 Q396 134 410 240 Q396 346 320 352 Q170 362 84 240Z"/>'+
+        '<path d="M404 240 L458 168 Q470 240 458 312 Z"/>'+
+        '<path d="M214 132 q-26 108 0 216 M282 140 q-20 100 0 200" fill="none"/>'+
+        '<circle cx="150" cy="216" r="13"/><circle cx="150" cy="216" r="5" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M92 268 q22 12 40 2" fill="none"/>'+
+        '<path d="M238 128 q22 -30 58 -26 q-8 22 -26 34Z"/>'+
+        '<circle cx="66" cy="140" r="14"/><circle cx="40" cy="96" r="10"/><circle cx="88" cy="72" r="8"/>'+
+        '<path d="M30 420 q30 -18 60 0 q30 18 60 0 q30 -18 60 0 q30 18 60 0 q30 -18 60 0 q30 18 60 0 q30 -18 60 0" fill="none"/>')},
+      butterfly:{en:"Butterfly",hi:"तितली",roman:"Titli",animal:true,body:G(
+        '<ellipse cx="140" cy="180" rx="92" ry="72" transform="rotate(-24 140 180)"/>'+
+        '<ellipse cx="340" cy="180" rx="92" ry="72" transform="rotate(24 340 180)"/>'+
+        '<ellipse cx="152" cy="330" rx="76" ry="58" transform="rotate(22 152 330)"/>'+
+        '<ellipse cx="328" cy="330" rx="76" ry="58" transform="rotate(-22 328 330)"/>'+
+        '<ellipse cx="240" cy="262" rx="27" ry="104"/>'+
+        '<circle cx="240" cy="140" r="30"/>'+
+        '<path d="M224 116 q-26 -42 -52 -46 M256 116 q26 -42 52 -46" fill="none"/>'+
+        '<circle cx="172" cy="66" r="8"/><circle cx="308" cy="66" r="8"/>'+
+        '<circle cx="138" cy="176" r="20"/><circle cx="342" cy="176" r="20"/>'+
+        '<circle cx="160" cy="330" r="14"/><circle cx="320" cy="330" r="14"/>'+
+        '<circle cx="228" cy="132" r="5" fill="'+INK+'" stroke="none"/><circle cx="252" cy="132" r="5" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M228 152 q12 8 24 0" fill="none"/>')},
+      bird:{en:"Bird",hi:"चिड़िया",roman:"Chidiya",animal:true,body:G(
+        '<path d="M60 380 q180 26 360 0" fill="none"/>'+
+        '<path d="M96 366 q-14 -22 -34 -26 M120 372 q-4 -26 -20 -38" fill="none"/>'+
+        '<ellipse cx="238" cy="262" rx="118" ry="96" transform="rotate(-14 238 262)"/>'+
+        '<circle cx="330" cy="158" r="58"/>'+
+        '<path d="M382 140 L446 160 L382 184 Z"/>'+
+        '<circle cx="344" cy="148" r="8" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M318 104 q6 -22 28 -28" fill="none"/>'+
+        '<path d="M196 224 q66 10 84 66 q-52 22 -96 -8 q-8 -34 12 -58Z"/>'+
+        '<path d="M132 300 L62 348 L128 356 L84 388 L168 372" fill="none"/>'+
+        '<path d="M216 354 L212 384 M262 356 L262 386" fill="none"/>'+
+        '<circle cx="96" cy="120" r="26"/><path d="M96 94 q4 -18 20 -22" fill="none"/>')},
+      rabbit:{en:"Rabbit",hi:"खरगोश",roman:"Khargosh",animal:true,body:G(
+        '<ellipse cx="196" cy="112" rx="30" ry="76" transform="rotate(-10 196 112)"/>'+
+        '<ellipse cx="284" cy="112" rx="30" ry="76" transform="rotate(10 284 112)"/>'+
+        '<ellipse cx="198" cy="116" rx="13" ry="46" transform="rotate(-10 198 116)"/>'+
+        '<ellipse cx="282" cy="116" rx="13" ry="46" transform="rotate(10 282 116)"/>'+
+        '<circle cx="240" cy="238" r="86"/>'+
+        '<ellipse cx="240" cy="392" rx="104" ry="58"/>'+
+        '<circle cx="352" cy="392" r="24"/>'+
+        '<ellipse cx="168" cy="440" rx="36" ry="14"/><ellipse cx="312" cy="440" rx="36" ry="14"/>'+
+        '<circle cx="208" cy="226" r="8" fill="'+INK+'" stroke="none"/><circle cx="272" cy="226" r="8" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M230 254 L250 254 L240 266 Z"/><path d="M240 266 q0 10 -12 10 M240 266 q0 10 12 10" fill="none"/>'+
+        '<path d="M228 288 L252 288 L248 306 L232 306 Z"/>'+
+        '<path d="M160 250 L206 256 M162 272 L204 264 M320 250 L274 256 M318 272 L276 264" fill="none"/>')},
+      turtle:{en:"Turtle",hi:"कछुआ",roman:"Kachhua",animal:true,body:G(
+        '<path d="M96 356 a144 118 0 0 1 288 0 Z"/>'+
+        '<path d="M66 356 L414 356" fill="none"/>'+
+        '<path d="M240 238 L240 356 M168 262 L196 356 M312 262 L284 356 M118 316 L414 316" fill="none"/>'+
+        '<path d="M168 262 q72 -34 144 0" fill="none"/>'+
+        '<circle cx="416" cy="316" r="38"/>'+
+        '<circle cx="428" cy="308" r="6" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M436 330 q10 4 18 0" fill="none"/>'+
+        '<path d="M118 356 q-8 34 14 48 l34 0 q10 -24 -4 -48 M314 356 q-14 24 -4 48 l34 0 q22 -14 14 -48" fill="none"/>'+
+        '<path d="M66 356 q-26 4 -34 22" fill="none"/>'+
+        '<circle cx="120" cy="120" r="20"/><path d="M120 100 q4 -18 20 -22 M330 84 q30 -14 52 4" fill="none"/>')},
+      owl:{en:"Owl",hi:"उल्लू",roman:"Ullu",animal:true,body:G(
+        '<path d="M60 396 q180 30 360 0" fill="none"/>'+
+        '<path d="M150 178 L138 104 L206 140 M330 178 L342 104 L274 140" fill="none"/>'+
+        '<path d="M240 108 q118 0 124 128 q4 108 -60 158 q-30 24 -64 24 q-34 0 -64 -24 q-64 -50 -60 -158 q6 -128 124 -128Z"/>'+
+        '<circle cx="192" cy="222" r="40"/><circle cx="288" cy="222" r="40"/>'+
+        '<circle cx="192" cy="222" r="10" fill="'+INK+'" stroke="none"/><circle cx="288" cy="222" r="10" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M224 268 L256 268 L240 292 Z"/>'+
+        '<path d="M150 250 q-16 70 14 128 M330 250 q16 70 -14 128" fill="none"/>'+
+        '<path d="M196 340 q44 -18 88 0 M204 372 q36 -14 72 0" fill="none"/>'+
+        '<path d="M206 420 L200 442 M222 442 L218 424 M274 420 L280 442 M258 442 L262 424" fill="none"/>'+
+        '<circle cx="392" cy="110" r="26"/><path d="M392 84 q4 -16 18 -20" fill="none"/>')},
+      penguin:{en:"Penguin",hi:"पेंगुइन",roman:"Penguin",animal:true,body:G(
+        '<path d="M240 62 q104 0 110 140 q4 96 -38 158 q-30 44 -72 44 q-42 0 -72 -44 q-42 -62 -38 -158 q6 -140 110 -140Z"/>'+
+        '<ellipse cx="240" cy="290" rx="66" ry="96"/>'+
+        '<path d="M134 210 q-40 60 -26 118 q26 -6 40 -34 M346 210 q40 60 26 118 q-26 -6 -40 -34" fill="none"/>'+
+        '<circle cx="204" cy="150" r="9" fill="'+INK+'" stroke="none"/><circle cx="276" cy="150" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M218 176 L262 176 L240 200 Z"/>'+
+        '<ellipse cx="186" cy="428" rx="38" ry="13"/><ellipse cx="294" cy="428" rx="38" ry="13"/>'+
+        '<path d="M60 428 q40 -14 70 0 M350 428 q40 -14 70 0" fill="none"/>'+
+        '<circle cx="98" cy="120" r="7"/><circle cx="140" cy="84" r="6"/><circle cx="368" cy="96" r="7"/><circle cx="330" cy="60" r="5"/>')},
+      whale:{en:"Whale",hi:"व्हेल",roman:"Whale",animal:true,body:G(
+        '<path d="M64 300 q10 -108 148 -122 q110 -10 168 62 l44 -34 q6 62 -26 96 q30 6 22 30 q-6 20 -52 26 q-150 22 -232 -8 q-66 -24 -72 -50Z"/>'+
+        '<path d="M110 330 q120 34 262 6" fill="none"/>'+
+        '<circle cx="140" cy="262" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M96 300 q16 12 34 6" fill="none"/>'+
+        '<path d="M238 150 q-6 -44 -30 -62 M252 148 q8 -46 34 -64 M226 152 q-26 -34 -52 -40" fill="none"/>'+
+        '<circle cx="204" cy="76" r="9"/><circle cx="292" cy="70" r="8"/><circle cx="168" cy="98" r="7"/>'+
+        '<path d="M30 420 q30 -18 60 0 q30 18 60 0 q30 -18 60 0 q30 18 60 0 q30 -18 60 0 q30 18 60 0 q30 -18 60 0" fill="none"/>')},
+      zebra:{en:"Zebra",hi:"ज़ेबरा",roman:"Zebra",animal:true,body:G(
+        '<ellipse cx="238" cy="300" rx="140" ry="88"/>'+
+        '<path d="M130 356 L124 446 M152 446 L156 366 M322 366 L326 446 M352 446 L348 356" fill="none"/>'+
+        '<path d="M356 252 L428 190 L452 214 L398 292 q-22 26 -44 14 q-16 -10 -8 -30Z"/>'+
+        '<path d="M420 178 L414 140 L446 162 M398 196 L378 162 L412 172" fill="none"/>'+
+        '<path d="M398 168 q-14 44 2 84 M416 158 q-8 40 6 74" fill="none"/>'+
+        '<circle cx="424" cy="222" r="7" fill="'+INK+'" stroke="none"/>'+
+        '<circle cx="446" cy="252" r="6" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M186 224 q-12 66 4 128 M238 214 q-10 70 2 140 M292 226 q-12 62 2 122" fill="none"/>'+
+        '<path d="M104 268 q-30 40 -18 84 q4 16 18 20" fill="none"/>'+
+        '<path d="M96 366 q10 18 4 34" fill="none"/>')},
+      apple:{en:"Apple",hi:"सेब",roman:"Seb",body:G(
+        '<path d="M240 168 q-16 -34 -58 -40 q-66 -8 -88 52 q-20 56 14 128 q28 60 62 58 q22 -2 34 -10 l36 0 q12 8 34 10 q34 2 62 -58 q34 -72 14 -128 q-22 -60 -88 -52 q-42 6 -58 40Z"/>'+
+        '<path d="M240 160 q0 -44 30 -66" fill="none"/>'+
+        '<path d="M272 92 q52 -22 76 14 q-14 40 -58 40 q-30 0 -40 -22 q4 -24 22 -32Z"/>'+
+        '<path d="M168 220 q-14 44 6 84" fill="none"/>')},
+      banana:{en:"Banana",hi:"केला",roman:"Kela",body:G(
+        '<path d="M120 84 q-16 130 62 224 q66 80 178 92 q26 2 28 -16 q2 -16 -20 -22 q-96 -28 -146 -96 q-56 -76 -62 -168 q-2 -22 -20 -24 q-18 -2 -20 10Z"/>'+
+        '<path d="M150 120 q4 104 66 182 q52 66 128 84" fill="none"/>'+
+        '<path d="M104 66 L146 60 L140 96 L108 100 Z"/>'+
+        '<circle cx="392" cy="392" r="10"/>')},
+      grapes:{en:"Grapes",hi:"अंगूर",roman:"Angoor",body:G(
+        '<path d="M240 96 q4 -34 30 -50" fill="none"/>'+
+        '<path d="M272 48 q56 -20 82 20 q-16 38 -60 36 q-28 -2 -36 -24 q2 -24 14 -32Z"/>'+
+        '<circle cx="176" cy="168" r="34"/><circle cx="240" cy="158" r="34"/><circle cx="304" cy="168" r="34"/>'+
+        '<circle cx="158" cy="228" r="34"/><circle cx="222" cy="222" r="34"/><circle cx="286" cy="228" r="34"/><circle cx="340" cy="222" r="30"/>'+
+        '<circle cx="196" cy="288" r="34"/><circle cx="262" cy="288" r="34"/><circle cx="318" cy="282" r="30"/>'+
+        '<circle cx="230" cy="348" r="34"/><circle cx="292" cy="344" r="30"/>'+
+        '<circle cx="258" cy="404" r="32"/>')},
+      house:{en:"House",hi:"घर",roman:"Ghar",body:G(
+        '<path d="M84 262 L240 128 L396 262" fill="none"/>'+
+        '<path d="M116 244 L116 420 L364 420 L364 244" fill="none"/>'+
+        '<path d="M316 168 L316 108 L356 108 L356 196" fill="none"/>'+
+        '<path d="M206 420 L206 316 q0 -22 34 -22 q34 0 34 22 L274 420" fill="none"/>'+
+        '<circle cx="262" cy="362" r="6" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M140 282 L196 282 L196 330 L140 330 Z M284 282 L340 282 L340 330 L284 330 Z"/>'+
+        '<path d="M168 282 L168 330 M284 306 L340 306" fill="none"/>'+
+        '<path d="M52 420 L428 420" fill="none"/>'+
+        '<circle cx="70" cy="96" r="26"/><path d="M70 52 L70 62 M70 130 L70 140 M26 96 L36 96 M104 96 L114 96 M40 66 L46 72 M94 120 L100 126 M100 66 L94 72 M46 120 L40 126" fill="none"/>')},
+      icecream:{en:"Ice Cream",hi:"आइसक्रीम",roman:"Ice Cream",body:G(
+        '<path d="M158 218 L322 218 L240 448 Z"/>'+
+        '<path d="M182 282 L286 282 M200 340 L264 340 M172 250 L296 376 M308 250 L190 368" fill="none"/>'+
+        '<path d="M132 218 q-14 -62 40 -84 q-4 -52 52 -60 q16 -22 44 -12 q44 4 48 46 q52 16 44 64 q20 20 6 46 q-10 16 -34 14 q-100 -10 -200 -4 q-22 2 0 -10Z"/>'+
+        '<circle cx="252" cy="52" r="17"/><path d="M252 36 q4 -18 22 -24" fill="none"/>'+
+        '<circle cx="180" cy="150" r="7"/><circle cx="238" cy="128" r="7"/><circle cx="292" cy="156" r="7"/><circle cx="212" cy="182" r="7"/>')},
+      kite:{en:"Kite",hi:"पतंग",roman:"Patang",body:G(
+        '<path d="M240 52 L372 216 L240 428 L108 216 Z"/>'+
+        '<path d="M108 216 L372 216 M240 52 L240 428" fill="none"/>'+
+        '<path d="M240 428 q-30 34 6 52 q40 20 24 52" fill="none" transform="translate(0,-56)"/>'+
+        '<path d="M222 452 l-20 14 l20 12 l6 -13 Z M252 486 l-20 14 l20 12 l6 -13 Z" transform="translate(0,-30)"/>'+
+        '<circle cx="240" cy="150" r="24"/><circle cx="180" cy="290" r="16"/><circle cx="300" cy="290" r="16"/>'+
+        '<path d="M70 90 q14 -12 28 0 M382 90 q14 -12 28 0" fill="none"/>')},
+      moon:{en:"Moon",hi:"चाँद",roman:"Chaand",body:G(
+        '<path d="M330 60 q-130 60 -130 180 q0 118 124 178 q14 6 10 -8 q-4 -12 -18 -20 q-74 -44 -74 -124 q0 -84 82 -128 q16 -8 14 -20 q-2 -14 -8 -58Z" transform="translate(-24,6)"/>'+
+        '<path d="M352 108 l10 26 l28 2 l-22 18 l6 28 l-24 -14 l-24 14 l6 -28 l-22 -18 l28 -2 Z"/>'+
+        '<path d="M120 300 l7 18 l20 2 l-16 13 l4 20 l-17 -10 l-17 10 l4 -20 l-16 -13 l20 -2 Z"/>'+
+        '<circle cx="382" cy="300" r="6"/><circle cx="96" cy="140" r="6"/><circle cx="150" cy="392" r="5"/>')},
+      sun:{en:"Sun",hi:"सूरज",roman:"Suraj",body:G(
+        '<circle cx="240" cy="240" r="104"/>'+
+        '<path d="M240 66 L240 106 M240 374 L240 414 M66 240 L106 240 M374 240 L414 240 M117 117 L145 145 M335 335 L363 363 M363 117 L335 145 M145 335 L117 363" fill="none"/>'+
+        '<circle cx="204" cy="222" r="9" fill="'+INK+'" stroke="none"/><circle cx="276" cy="222" r="9" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M204 272 q36 28 72 0" fill="none"/>'+
+        '<circle cx="172" cy="256" r="13"/><circle cx="308" cy="256" r="13"/>')},
+      tree:{en:"Tree",hi:"पेड़",roman:"Ped",body:G(
+        '<path d="M218 448 L226 320 M262 448 L254 320" fill="none"/>'+
+        '<path d="M228 360 q-34 -6 -52 -30 M252 350 q32 -10 44 -36" fill="none"/>'+
+        '<circle cx="240" cy="176" r="96"/><circle cx="146" cy="238" r="64"/><circle cx="334" cy="238" r="64"/>'+
+        '<circle cx="206" cy="160" r="11"/><circle cx="282" cy="200" r="11"/><circle cx="238" cy="238" r="11"/><circle cx="160" cy="238" r="9"/>'+
+        '<path d="M52 448 L428 448" fill="none"/>'+
+        '<path d="M96 448 q4 -20 16 -26 M368 448 q-4 -20 -16 -26" fill="none"/>')},
+      umbrella:{en:"Umbrella",hi:"छाता",roman:"Chhata",body:G(
+        '<path d="M56 246 a184 150 0 0 1 368 0 q-30 -26 -62 0 q-30 -26 -62 0 q-30 -26 -60 0 q-32 -26 -62 0 q-30 -26 -62 0 q-30 -26 -60 0Z"/>'+
+        '<path d="M240 96 L240 356 q0 44 -40 44 q-36 0 -38 -34" fill="none"/>'+
+        '<path d="M240 100 q-60 60 -76 140 M240 100 q60 60 76 140" fill="none"/>'+
+        '<path d="M240 78 q0 -22 18 -22 q16 0 16 16" fill="none"/>'+
+        '<path d="M96 330 q-10 20 0 34 q10 -14 0 -34 M392 330 q-10 20 0 34 q10 -14 0 -34 M150 392 q-10 20 0 34 q10 -14 0 -34" fill="none"/>')},
+      car:{en:"Car",hi:"कार",roman:"Car",body:G(
+        '<path d="M56 330 q0 -34 40 -40 l30 -62 q10 -24 44 -26 l140 0 q34 2 44 26 l30 62 q40 6 40 40 l0 34 q0 16 -18 16 l-350 0 q-18 0 -18 -16Z"/>'+
+        '<path d="M126 290 L150 214 L226 214 L226 290 M254 214 L330 214 L354 290" fill="none"/>'+
+        '<circle cx="140" cy="380" r="38"/><circle cx="340" cy="380" r="38"/>'+
+        '<circle cx="140" cy="380" r="17"/><circle cx="340" cy="380" r="17"/>'+
+        '<path d="M52 380 L102 380 M178 380 L302 380 M378 380 L428 380" fill="none"/>'+
+        '<path d="M66 322 l28 0 M386 322 l28 0" fill="none"/>'+
+        '<circle cx="240" cy="130" r="30"/><path d="M240 84 L240 98 M240 162 L240 176 M194 130 L208 130 M272 130 L286 130" fill="none"/>')},
+      van:{en:"Van",hi:"वैन",roman:"Van",body:G(
+        '<path d="M52 380 L52 190 q0 -20 20 -20 l216 0 q18 0 28 14 l66 84 q46 12 46 52 l0 60" fill="none"/>'+
+        '<path d="M52 380 L428 380" fill="none"/>'+
+        '<path d="M288 186 L340 186 L384 252 L288 252 Z"/>'+
+        '<path d="M84 206 L160 206 L160 286 L84 286 Z M184 206 L256 206 L256 286 L184 286 Z"/>'+
+        '<circle cx="136" cy="380" r="36"/><circle cx="344" cy="380" r="36"/>'+
+        '<circle cx="136" cy="380" r="15"/><circle cx="344" cy="380" r="15"/>'+
+        '<path d="M52 380 L100 380 M172 380 L308 380 M380 380 L428 380" fill="none"/>'+
+        '<path d="M296 272 l26 0" fill="none"/>')},
+      rocket:{en:"Rocket",hi:"रॉकेट",roman:"Rocket",body:G(
+        '<path d="M240 36 q66 60 66 168 q0 60 -22 104 l-88 0 q-22 -44 -22 -104 q0 -108 66 -168Z"/>'+
+        '<circle cx="240" cy="176" r="36"/>'+
+        '<path d="M196 268 q-52 30 -58 96 q40 -4 66 -28 M284 268 q52 30 58 96 q-40 -4 -66 -28" fill="none"/>'+
+        '<path d="M206 308 L274 308" fill="none"/>'+
+        '<path d="M240 344 q-20 34 0 66 q20 -32 0 -66Z"/>'+
+        '<path d="M240 428 q-8 14 0 24" fill="none"/>'+
+        '<path d="M96 120 l6 16 l17 2 l-13 11 l3 17 l-15 -9 l-15 9 l3 -17 l-13 -11 l17 -2 Z M368 84 l5 13 l14 2 l-11 9 l2 14 l-12 -7 l-12 7 l2 -14 l-11 -9 l14 -2 Z"/>')},
+      flower:{en:"Flower",hi:"फूल",roman:"Phool",body:G(
+        '<circle cx="240" cy="94" r="42"/><circle cx="316" cy="140" r="42"/><circle cx="300" cy="222" r="42"/><circle cx="180" cy="222" r="42"/><circle cx="164" cy="140" r="42"/>'+
+        '<circle cx="240" cy="164" r="38"/>'+
+        '<circle cx="226" cy="156" r="5" fill="'+INK+'" stroke="none"/><circle cx="254" cy="156" r="5" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M224 178 q16 10 32 0" fill="none"/>'+
+        '<path d="M240 264 L240 448" fill="none"/>'+
+        '<path d="M240 356 q-56 4 -76 -40 q52 -8 76 40 M240 392 q56 4 76 -40 q-52 -8 -76 40" fill="none"/>'+
+        '<path d="M52 448 L428 448" fill="none"/>')},
+      ball:{en:"Ball",hi:"गेंद",roman:"Gend",body:G(
+        '<circle cx="240" cy="240" r="168"/>'+
+        '<path d="M96 160 q144 84 288 0 M84 300 q156 -70 312 0 M240 72 q-58 168 0 336" fill="none"/>'+
+        '<path d="M150 96 l6 14 l15 2 l-11 10 l2 15 l-13 -8 l-13 7 l2 -15 l-10 -11 l15 -2 Z"/>')},
+      rainbow:{en:"Rainbow",hi:"इंद्रधनुष",roman:"Indradhanush",body:G(
+        '<path d="M84 380 a156 156 0 0 1 312 0" fill="none"/>'+
+        '<path d="M126 380 a114 114 0 0 1 228 0" fill="none"/>'+
+        '<path d="M168 380 a72 72 0 0 1 144 0" fill="none"/>'+
+        '<path d="M40 380 q-16 -44 30 -58 q6 -34 44 -32 q30 -20 54 6 q30 -4 34 28 q24 16 8 40 q-6 16 -30 16 Z"/>'+
+        '<path d="M282 380 q-16 -44 30 -58 q6 -34 44 -32 q30 -20 54 6 q30 -4 34 28 q24 16 8 40 q-6 16 -30 16 Z" transform="translate(24,0)"/>'+
+        '<circle cx="396" cy="96" r="30"/><path d="M396 48 L396 60 M396 132 L396 144 M348 96 L360 96 M432 96 L444 96" fill="none"/>')},
+      nest:{en:"Nest",hi:"घोंसला",roman:"Ghonsla",body:G(
+        '<path d="M52 150 q188 40 376 0" fill="none"/>'+
+        '<path d="M110 236 q130 118 260 0 q-16 96 -130 100 q-114 -4 -130 -100Z"/>'+
+        '<path d="M110 236 q130 44 260 0 M126 282 q114 40 228 0" fill="none"/>'+
+        '<ellipse cx="182" cy="212" rx="30" ry="40"/><ellipse cx="242" cy="200" rx="30" ry="42"/><ellipse cx="300" cy="212" rx="30" ry="40"/>'+
+        '<path d="M84 150 q-16 -30 -44 -38 M396 150 q16 -30 44 -38" fill="none"/>'+
+        '<circle cx="70" cy="96" r="15"/><circle cx="410" cy="96" r="15"/>')},
+      feather:{en:"Feather",hi:"पंख",roman:"Pankh",body:G(
+        '<path d="M150 420 q-16 -190 90 -290 q70 -66 160 -78 q6 96 -44 184 q-56 100 -160 148 q-30 14 -46 37Z"/>'+
+        '<path d="M150 420 q60 -130 190 -262" fill="none"/>'+
+        '<path d="M214 306 l52 6 M248 254 l50 2 M282 204 l44 -4 M310 158 l38 -8" fill="none"/>')},
+      xylophone:{en:"Xylophone",hi:"ज़ाइलोफ़ोन",roman:"Xylophone",body:G(
+        '<path d="M120 130 L150 130 L142 380 L112 380 Z M196 118 L226 118 L222 368 L192 368 Z M272 106 L302 106 L302 356 L272 356 Z M348 94 L378 94 L386 344 L356 344 Z"/>'+
+        '<circle cx="131" cy="180" r="8"/><circle cx="127" cy="330" r="8"/><circle cx="211" cy="168" r="8"/><circle cx="207" cy="318" r="8"/><circle cx="287" cy="156" r="8"/><circle cx="287" cy="306" r="8"/><circle cx="363" cy="144" r="8"/><circle cx="371" cy="294" r="8"/>'+
+        '<path d="M120 420 L236 300 M360 420 L244 300" fill="none"/>'+
+        '<circle cx="112" cy="430" r="17"/><circle cx="368" cy="430" r="17"/>')},
+      yoyo:{en:"Yo-Yo",hi:"यो-यो",roman:"Yo-Yo",body:G(
+        '<circle cx="240" cy="330" r="104"/>'+
+        '<circle cx="240" cy="330" r="58"/>'+
+        '<circle cx="240" cy="330" r="14"/>'+
+        '<path d="M240 226 L240 84 M228 226 L206 88 M252 226 L274 88" fill="none"/>'+
+        '<ellipse cx="240" cy="72" rx="52" ry="17"/>'+
+        '<path d="M120 300 l5 12 l13 2 l-10 8 l2 13 l-11 -7 l-11 6 l2 -13 l-9 -9 l13 -1 Z M348 250 l5 12 l13 2 l-10 8 l2 13 l-11 -7 l-11 6 l2 -13 l-9 -9 l13 -1 Z"/>')},
+      cloud:{en:"Cloud",hi:"बादल",roman:"Badal",body:G(
+        '<path d="M96 300 q-52 0 -52 -50 q0 -44 52 -52 q14 -56 76 -56 q54 -34 104 2 q56 -8 78 40 q50 8 50 56 q0 60 -66 60 Z"/>'+
+        '<circle cx="176" cy="228" r="6" fill="'+INK+'" stroke="none"/><circle cx="252" cy="228" r="6" fill="'+INK+'" stroke="none"/>'+
+        '<path d="M188 258 q26 16 52 0" fill="none"/>'+
+        '<path d="M130 356 q-12 26 0 44 q12 -18 0 -44 M232 356 q-12 26 0 44 q12 -18 0 -44 M334 356 q-12 26 0 44 q12 -18 0 -44" fill="none"/>')}
+    };
+
+    /* Alphabet A-Z: letter -> [word art key] (word + Hindi come from ART) */
+    var ALPHA = {A:"apple",B:"butterfly",C:"cat",D:"dog",E:"elephant",F:"fish",G:"grapes",H:"house",I:"icecream",J:"van",K:"kite",L:"lion",M:"moon",N:"nest",O:"owl",P:"penguin",Q:"feather",R:"rabbit",S:"sun",T:"tree",U:"umbrella",V:"van",W:"whale",X:"xylophone",Y:"yoyo",Z:"zebra"};
+    var ALPHA_WORD = {J:"Jeep",Q:"Quill",V:"Van"};
+    var ALPHA_HI = {J:{hi:"जीप",roman:"Jeep"},Q:{hi:"पंख",roman:"Pankh"},V:{hi:"वैन",roman:"Van"}};
+    var PIC_ORDER = ["cat","dog","elephant","lion","rabbit","owl","butterfly","bird","fish","turtle","penguin","whale","zebra","apple","banana","flower","sun","tree","house","car","rocket","rainbow","ball","cloud"];
+    var ANIMAL_ORDER = ["cat","dog","elephant","lion","rabbit","owl","butterfly","bird","fish","turtle","penguin","whale","zebra"];
+
+    var state = { mode:"name", name:"Aarav", art:"cat", letter:"A", animal:"elephant",
+                  border:"stars", lines:"thick", hindi:true, extra:true };
+
+    /* ---------- small shape helpers (for border + stars row) ---------- */
+    function starPath(cx,cy,r){
+      var pts=[], i, a;
+      for(i=0;i<10;i++){ a=-Math.PI/2 + i*Math.PI/5; var rad=(i%2===0)?r:r*0.45;
+        pts.push((cx+rad*Math.cos(a)).toFixed(1)+","+(cy+rad*Math.sin(a)).toFixed(1)); }
+      return '<polygon points="'+pts.join(" ")+'"/>';
+    }
+    function heartPath(cx,cy,s){
+      return '<path d="M '+cx+' '+(cy+s*0.85)+' C '+(cx-s*1.25)+' '+(cy-s*0.15)+' '+(cx-s*0.72)+' '+(cy-s*1.05)+' '+cx+' '+(cy-s*0.35)+' C '+(cx+s*0.72)+' '+(cy-s*1.05)+' '+(cx+s*1.25)+' '+(cy-s*0.15)+' '+cx+' '+(cy+s*0.85)+' Z"/>';
+    }
+    function borderSVG(){
+      if(state.border==="none") return "";
+      var out='<rect x="26" y="26" width="742" height="1054" rx="20" fill="none" stroke="'+INK+'" stroke-width="3"/>';
+      if(state.border==="plain") return out;
+      var deco="", x, y;
+      function shape(cx,cy){
+        if(state.border==="stars") return starPath(cx,cy,11);
+        if(state.border==="hearts") return heartPath(cx,cy,10);
+        return '<circle cx="'+cx+'" cy="'+cy+'" r="7"/>';
+      }
+      for(x=78; x<=716; x+=53){ deco+=shape(x,58); deco+=shape(x,1048); }
+      for(y=130; y<=1000; y+=58){ deco+=shape(58,y); deco+=shape(736,y); }
+      out+='<g fill="#ffffff" stroke="'+INK+'" stroke-width="2.4">'+deco+'</g>';
+      return out;
+    }
+    function starsRowSVG(){
+      if(!state.extra) return "";
+      var out='<g fill="#ffffff" stroke="'+INK+'" stroke-width="3.4">', i;
+      for(i=0;i<5;i++){ out+=starPath(247+i*75, 972, 30); }
+      return out+"</g>";
+    }
+    function outlineText(text, cx, y, size, spacing){
+      return '<text x="'+cx+'" y="'+y+'" text-anchor="middle" font-family="\'Baloo 2\',\'Arial Rounded MT Bold\',\'Arial Black\',sans-serif" font-weight="800" font-size="'+size+'" letter-spacing="'+(spacing||0)+'" fill="#ffffff" stroke="'+INK+'" stroke-width="'+Math.max(2,size/26)+'" paint-order="stroke" stroke-linejoin="round">'+escapeXML(text)+'</text>';
+    }
+    function plainText(text, cx, y, size, weight, fill){
+      return '<text x="'+cx+'" y="'+y+'" text-anchor="middle" font-family="\'Baloo 2\',\'Nunito\',sans-serif" font-weight="'+(weight||700)+'" font-size="'+size+'" fill="'+(fill||INK)+'">'+escapeXML(text)+'</text>';
+    }
+    function escapeXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function artGroup(key, tx, ty, scale){
+      var lw = state.lines==="thick" ? 8 : 5.5;
+      return '<g transform="translate('+tx+','+ty+') scale('+scale+')" fill="#ffffff" stroke="'+INK+'" stroke-width="'+lw+'" stroke-linecap="round" stroke-linejoin="round">'+ART[key].body+'</g>';
+    }
+    function fitSize(text, maxW, base){
+      var w = text.length * base * 0.60;
+      return w > maxW ? Math.floor(base * maxW / w) : base;
+    }
+
+    /* ---------- build the A4 page (794 x 1123) ---------- */
+    function buildPage(){
+      var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123">';
+      s += '<rect x="0" y="0" width="794" height="1123" fill="#ffffff"/>';
+      s += borderSVG();
+      var hindiLine = function(a){ return state.hindi ? a.hi+'  ·  '+a.roman : ""; };
+
+      if(state.mode==="name"){
+        var nm = (state.name||"").trim() || "My Name";
+        var a = ART[state.art];
+        s += plainText("COLOUR MY NAME", 397, 118, 25, 800);
+        s += outlineText(nm.toUpperCase(), 397, 218, fitSize(nm, 640, 118), 2);
+        s += plainText("with my friend the "+a.en+(state.hindi ? "  ·  "+a.hi+" ("+a.roman+")" : ""), 397, 268, 27, 700);
+        s += artGroup(state.art, 112, 300, 1.1875);
+        s += starsRowSVG();
+        s += plainText("Colour the letters of your name first!", 397, 1024, 23, 700);
+      } else if(state.mode==="alpha"){
+        var L = state.letter, key = ALPHA[L], art = ART[key];
+        var word = ALPHA_WORD[L] || art.en;
+        var hi = ALPHA_HI[L] || art;
+        s += outlineText(L, 250, 330, 330, 0);
+        s += plainText("is for", 520, 210, 34, 800);
+        s += outlineText(word, 545, 292, fitSize(word, 320, 84), 1);
+        if(state.hindi) s += plainText(hi.hi+"  ·  "+hi.roman, 545, 342, 28, 700);
+        s += artGroup(key, 112, 392, 1.1875);
+        s += starsRowSVG();
+        s += plainText(L+"  ·  "+word+(state.hindi ? "  ·  "+hi.hi : ""), 397, 1024, 24, 700);
+      } else {
+        var an = ART[state.animal];
+        s += plainText("COLOUR THE ANIMAL", 397, 118, 25, 800);
+        s += outlineText(an.en.toUpperCase(), 397, 218, fitSize(an.en, 620, 116), 2);
+        if(state.hindi) s += plainText(an.hi+"  ·  "+an.roman, 397, 268, 29, 700);
+        else s += plainText(an.roman, 397, 268, 29, 700);
+        s += artGroup(state.animal, 112, 300, 1.1875);
+        s += starsRowSVG();
+        s += plainText("Say its name out loud: "+an.en+"!", 397, 1024, 23, 700);
+      }
+      s += plainText("Good Morning Kids · Free printable colouring page", 397, 1108, 16, 600, "#8a8f98");
+      s += "</svg>";
+      return s;
+    }
+
+    /* ---------- UI wiring ---------- */
+    var sheet = document.getElementById("sheet");
+    function render(){ sheet.innerHTML = buildPage(); }
+    function miniSVG(key){
+      return '<svg viewBox="0 0 480 480" fill="#ffffff" stroke="#16181d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ART[key].body+'</svg>';
+    }
+    function fillPicGrid(el, keys, current, cb){
+      el.innerHTML = "";
+      keys.forEach(function(k){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "picbtn";
+        b.setAttribute("aria-pressed", k===current ? "true":"false");
+        b.innerHTML = miniSVG(k) + "<span>"+ART[k].en+"</span>";
+        b.addEventListener("click", function(){ cb(k); });
+        el.appendChild(b);
+      });
+    }
+    function refreshGrids(){
+      fillPicGrid(document.getElementById("picGrid"), PIC_ORDER, state.art, function(k){
+        state.art = k; refreshGrids(); render();
+      });
+      fillPicGrid(document.getElementById("animalGrid"), ANIMAL_ORDER, state.animal, function(k){
+        state.animal = k; refreshGrids(); render();
+      });
+    }
+    function buildLetters(){
+      var g = document.getElementById("letterGrid"); g.innerHTML = "";
+      Object.keys(ALPHA).forEach(function(L){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "letterbtn";
+        b.setAttribute("aria-pressed", L===state.letter ? "true":"false");
+        b.innerHTML = L + "<small>"+(ALPHA_WORD[L]||ART[ALPHA[L]].en)+"</small>";
+        b.addEventListener("click", function(){ state.letter = L; buildLetters(); render(); });
+        g.appendChild(b);
+      });
+    }
+    function setMode(m){
+      state.mode = m;
+      ["name","alpha","animal"].forEach(function(k){
+        document.getElementById("tab-"+k).setAttribute("aria-selected", k===m ? "true":"false");
+        document.getElementById("panel-"+k).classList.toggle("hidden", k!==m);
+      });
+      render();
+    }
+    ["name","alpha","animal"].forEach(function(k){
+      document.getElementById("tab-"+k).addEventListener("click", function(){ setMode(k); });
+    });
+    document.getElementById("nameInput").addEventListener("input", function(e){
+      state.name = e.target.value; render();
+    });
+    document.getElementById("borderSel").addEventListener("change", function(e){ state.border = e.target.value; render(); });
+    document.getElementById("lineSel").addEventListener("change", function(e){ state.lines = e.target.value; render(); });
+    document.getElementById("hindiSel").addEventListener("change", function(e){ state.hindi = e.target.value==="on"; render(); });
+    document.getElementById("extraSel").addEventListener("change", function(e){ state.extra = e.target.value==="on"; render(); });
+
+    /* ---------- PNG download at 300 DPI (2480 x 3508) ---------- */
+    document.getElementById("downloadBtn").addEventListener("click", function(){
+      var status = document.getElementById("status");
+      status.textContent = "Page ban rahi hai… making your page…";
+      var svgStr = buildPage();
+      var blob = new Blob([svgStr], {type:"image/svg+xml;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){
+        var W = 2480, H = 3508;
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,W,H);
+        ctx.drawImage(img, 0, 0, W, H);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function(png){
+          var a = document.createElement("a");
+          var label = state.mode==="name" ? ((state.name||"name").trim().toLowerCase().replace(/\s+/g,"-")||"name")
+                    : state.mode==="alpha" ? ("letter-"+state.letter.toLowerCase())
+                    : ART[state.animal].en.toLowerCase();
+          a.href = URL.createObjectURL(png);
+          a.download = "colouring-page-"+label+".png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+          status.textContent = "✅ Download ho gaya! Print karke rang bharo.";
+        }, "image/png");
+      };
+      img.onerror = function(){
+        URL.revokeObjectURL(url);
+        status.textContent = "Download nahi ho paya — dobara try karo.";
+      };
+      img.src = url;
+    });
+
+    refreshGrids();
+    buildLetters();
+    render();
+    </script>
+  <!-- Gmail signup — Good Morning Kids email list (email-link verified) -->
+<section id="gmk-email-signup" style="max-width:640px;margin:28px auto 0;padding:20px 16px;text-align:center;border-top:2px dashed #f0c040;">
+<h3 style="margin:0 0 6px;font-size:18px;">Apna Gmail daalo — verify karo, naye free tools aur updates ki khabar pao</h3>
+<p style="margin:0 0 12px;color:#666;font-size:14px;">Hum aapke Gmail par ek verification link bhejenge. Link par click karte hi aapka email save ho jayega. Koi spam nahi.</p>
+<form id="gmkEmailForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+<input id="gmkEmailInput" type="email" required placeholder="aapka@gmail.com" style="flex:1;min-width:220px;max-width:320px;padding:10px 12px;font-size:15px;border:1px solid #ccc;border-radius:8px;" />
+<button type="submit" style="padding:10px 18px;font-size:15px;background:#f59e0b;color:#fff;border:none;border-radius:8px;cursor:pointer;">Verification Link Bhejo</button>
+</form>
+<p id="gmkEmailMsg" style="margin:10px 0 0;font-size:14px;min-height:20px;"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var TOOL_NAME = "colouring-page-maker";
+var TOOL_URL = "https://abcd842323-spec.github.io/colouring-page-maker/";
+var form = document.getElementById("gmkEmailForm");
+var input = document.getElementById("gmkEmailInput");
+var msg = document.getElementById("gmkEmailMsg");
+var fbDb = null;
+function show(color, text){ msg.style.color = color; msg.textContent = text; }
+function initFb(){
+if (typeof firebase === "undefined") return false;
+if (!firebase.apps || !firebase.apps.length) {
+firebase.initializeApp({apiKey:"AIzaSyBwPT-AfPvxH3AbEJ8IMPDVFwieZfvv-yg",authDomain:"good-morning-kids-17b08.firebaseapp.com",projectId:"good-morning-kids-17b08",storageBucket:"good-morning-kids-17b08.firebasestorage.app",messagingSenderId:"805083378699",appId:"1:805083378699:web:a904d43f2cd2933aedc30e"});
+}
+fbDb = firebase.firestore();
+return true;
+}
+function handleEmailLink(){
+if (typeof firebase === "undefined") return;
+if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+var email = window.localStorage.getItem("gmkEmailForSignIn");
+if (!email) {
+email = window.prompt("Verification ke liye apna Gmail dobara daalo:");
+if (!email) return;
+}
+if (!initFb()) { show("#c00", "Verify nahi ho paya — internet check karke dobara try karo."); return; }
+firebase.auth().signInWithEmailLink(email, window.location.href).then(function(){
+window.localStorage.removeItem("gmkEmailForSignIn");
+return fbDb.collection("toolEmails").add({email: email.trim().toLowerCase(), tool: TOOL_NAME, verified: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+}).then(function(){
+show("green", "Gmail verify ho gaya, dhanyavaad! \u2713");
+if (form) form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Verification link kaam nahi kar raha — naya link mangne ke liye dobara Gmail daalo.");
+});
+}
+form.addEventListener("submit", function(e){
+e.preventDefault();
+var email = input.value.trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show("#c00", "Sahi Gmail daalo — jaise aapka@gmail.com"); return; }
+show("#666", "Verification link bhej rahe hain…");
+if (!initFb()) { show("#c00", "Abhi link nahi bhej paye — internet check karke dobara try karo."); return; }
+var actionCodeSettings = { url: TOOL_URL, handleCodeInApp: true };
+firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings).then(function(){
+window.localStorage.setItem("gmkEmailForSignIn", email);
+show("green", "Verification link bhej diya! Apne Gmail me link kholo aur verify karo — tabhi aapka email save hoga.");
+form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Link nahi bhej paye — dobara try karo.");
+});
+});
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", handleEmailLink);
+} else {
+handleEmailLink();
+}
+})();
+</script>
+
+
+<div style="text-align:center;padding:18px 12px 28px;color:#666;font-size:14px;">By Mahesh Kumar</div>
+
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
